@@ -13,7 +13,7 @@
       "name": "Managed IT Standard",
       "short": "Standard",
       "badge": "Recommended",
-      "description": "Priority support, regular recovery testing, and proactive planning to help reduce disruption.",
+      "description": "Priority support, scheduled sample restore tests, and practical planning to help reduce disruption.",
       "recommended": true
     },
     {
@@ -55,16 +55,16 @@
     },
     {
       "key": "monitoring-alerts",
-      "name": "Monitoring & alert response",
+      "name": "Continuous monitoring & alert response",
       "values": [
-        "Continuous monitoring; business-hours review",
-        "Continuous monitoring; priority business-hours review",
-        "Continuous monitoring; priority business-hours review and escalation"
+        "Business-hours review and escalation",
+        "Priority business-hours review and escalation",
+        "Highest-priority business-hours review and escalation"
       ]
     },
     {
       "key": "backup-management",
-      "name": "Backup management & verification",
+      "name": "Management of enrolled backup systems",
       "values": [
         "Included",
         "Included",

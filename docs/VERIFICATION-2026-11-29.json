@@ -1,0 +1,166 @@
+{
+  "release": "production-2026-11-29-v13-partners-accessibility",
+  "asset_version": "20261129v13",
+  "review_date": "2026-11-29",
+  "delivery_state": "source_package_validated_not_deployed",
+  "source_checks": {
+    "site_validator": "passed",
+    "javascript_syntax": "passed",
+    "desktop_mobile_plan_consistency": "passed",
+    "final_clean_build": "passed",
+    "final_clean_artifact_validator": "passed",
+    "public_build_file_count": 24,
+    "validator_check_counts": {
+      "html_pages": 6,
+      "native_phone_links": 17,
+      "ngb_logo_references": 13,
+      "local_anchors": 93,
+      "aria_references": 28
+    }
+  },
+  "browser_checks": {
+    "environment": "Available browser preview, plus existing production site for Microsoft Bookings",
+    "widths_css_pixels_without_observed_horizontal_overflow": [
+      320,
+      360,
+      390,
+      768,
+      920,
+      921,
+      1080,
+      1081,
+      1280
+    ],
+    "text_enlargement": {
+      "percent": 200,
+      "widths_css_pixels": [
+        390,
+        1280
+      ],
+      "result": "observed_clipping_corrected"
+    },
+    "partner_layout_and_clear_space": "checked",
+    "desktop_partner_logo_widths_css_pixels": {
+      "dell": 240,
+      "fortinet": 260
+    },
+    "all_three_plan_quote_flows": "passed",
+    "selected_plan_to_written_inquiry": "passed",
+    "mobile_keyboard_menu_and_focus": "passed",
+    "modal_escape_and_opener_focus": "passed",
+    "required_contact_field_errors_and_focus": "passed",
+    "back_to_top_focus": "passed",
+    "javascript_disabled_native_fallbacks": "checked",
+    "accessibility_and_privacy_pages_at_320_css_pixels": "no_horizontal_overflow_observed",
+    "booking_page_terms_and_accessibility_paragraphs": "correct_separation_observed",
+    "compact_captcha": {
+      "width_css_pixels": 158,
+      "height_css_pixels": 138,
+      "viewport_width_css_pixels": 320,
+      "overflow_observed": false,
+      "challenge_interacted_with": false
+    }
+  },
+  "selected_solid_color_contrast": {
+    "scope": "Calculated selected solid palette pairs; not exhaustive rendered-state or third-party-widget certification",
+    "pairs": [
+      {
+        "purpose": "body_text",
+        "foreground": "#445c74",
+        "background": "#ffffff",
+        "ratio": 6.93
+      },
+      {
+        "purpose": "muted_text",
+        "foreground": "#526a80",
+        "background": "#f1f6fc",
+        "ratio": 5.18
+      },
+      {
+        "purpose": "headings",
+        "foreground": "#173652",
+        "background": "#ffffff",
+        "ratio": 12.46
+      },
+      {
+        "purpose": "primary_button_text",
+        "foreground": "#ffffff",
+        "background": "#144681",
+        "ratio": 9.45
+      },
+      {
+        "purpose": "error_text",
+        "foreground": "#b42318",
+        "background": "#ffffff",
+        "ratio": 6.57
+      },
+      {
+        "purpose": "success_text",
+        "foreground": "#18794e",
+        "background": "#ffffff",
+        "ratio": 5.41
+      },
+      {
+        "purpose": "audience_text",
+        "foreground": "#d9eafe",
+        "background": "#144681",
+        "ratio": 7.72
+      },
+      {
+        "purpose": "partner_attribution",
+        "foreground": "#c6d5e6",
+        "background": "#102b49",
+        "ratio": 9.61
+      },
+      {
+        "purpose": "input_border",
+        "foreground": "#7894b2",
+        "background": "#ffffff",
+        "ratio": 3.14
+      }
+    ]
+  },
+  "existing_production_booking": {
+    "loaded_inside_modal": true,
+    "service_observed": "Complimentary IT Consultation",
+    "duration_minutes_observed": 20,
+    "meeting_choices_observed": [
+      "Phone",
+      "Microsoft Teams",
+      "No preference"
+    ],
+    "time_zone_observed": "Eastern Time",
+    "available_times_observed": true,
+    "appointment_booked": false,
+    "local_preview_note": "External frame failed in local preview; the same destination loaded on the existing production site."
+  },
+  "external_actions": {
+    "contact_message_sent": false,
+    "captcha_solved": false,
+    "appointment_booked": false,
+    "this_release_deployed": false,
+    "dns_audited": false,
+    "search_console_changed": false,
+    "google_business_profile_changed": false,
+    "provider_account_settings_changed": false
+  },
+  "not_claimed": [
+    "Universal browser or device compatibility",
+    "Real Safari or Firefox device matrix",
+    "Complete screen-reader audit or accessibility certification",
+    "Measured Lighthouse score",
+    "Contact-message or booking-confirmation delivery",
+    "Search indexing or ranking guarantees",
+    "Independent verification of active partner-account status",
+    "HIPAA compliance certification"
+  ],
+  "post_deployment_owner_checks": [
+    "Successful GitHub Pages build and deployment",
+    "Live updated pages, assets, partner section, and responsive navigation",
+    "Quote selection and written inquiry flow",
+    "Booking calendar and separate-tab fallback",
+    "One non-sensitive owner contact test and inbox receipt",
+    "Search Console sitemap and indexing review where applicable",
+    "Accurate Google Business Profile location/service-area configuration"
+  ]
+}

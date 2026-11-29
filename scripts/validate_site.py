@@ -17,24 +17,32 @@ args = parser.parse_args()
 
 ROOT = Path(args.root).resolve()
 PRODUCTION_ORIGIN = "https://nexgenbinary.com"
-BUILD = "production-2026-11-25-v12-brand-booking"
-CACHE = "20261125brand12"
-RELEASE_DATE = "2026-11-25"
+BUILD = "production-2026-11-29-v13-partners-accessibility"
+CACHE = "20261129v13"
+RELEASE_DATE = "2026-11-29"
 PHONE_HREF = "tel:+18044609640"
 PHONE_TEXT = "(804) 460-9640"
 GOOGLE_BUSINESS_URL = "https://share.google/UWWubeCa8CN4sffAM"
 LINKEDIN_URL = "https://www.linkedin.com/company/-nexgen-binary/"
 FACEBOOK_URL = "https://www.facebook.com/NexGenBinary/"
+PARTNER_BADGES = {
+    "assets/partners/dell-authorized-partner-blue.png": {
+        "dimensions": (879, 255), "alt_words": {"dell", "authorized", "partner"},
+    },
+    "assets/partners/fortinet-engage-advocate-partner.png": {
+        "dimensions": (3367, 1137), "alt_words": {"fortinet", "engage", "advocate", "partner"},
+    },
+}
 
 SOURCE_REQUIRED = [
     "index.html", "404.html", "robots.txt", "sitemap.xml",
     "assets/site.css", "assets/site.js",
-    "book/index.html", "privacy/index.html", "terms/index.html",
+    "book/index.html", "privacy/index.html", "terms/index.html", "accessibility/index.html",
     "nexgenbinary-logo.png", "social-preview.png",
     "favicon.ico", "favicon.svg", "favicon-16x16.png",
     "favicon-32x32.png", "favicon-192x192.png",
     "favicon-512x512.png", "apple-touch-icon.png",
-]
+] + list(PARTNER_BADGES)
 DEPLOYMENT_ONLY_REQUIRED = ["CNAME", ".nojekyll", ".well-known/security.txt"]
 REPOSITORY_ONLY_REQUIRED = ["scripts/service-plans.json", "scripts/render_service_plans.py"]
 REQUIRED = SOURCE_REQUIRED + (DEPLOYMENT_ONLY_REQUIRED if args.clean else REPOSITORY_ONLY_REQUIRED)
@@ -412,6 +420,125 @@ def structured_logo_objects(value):
         for child in value:
             yield from structured_logo_objects(child)
 
+
+def structured_objects(value):
+    if isinstance(value, dict):
+        yield value
+        for child in value.values():
+            yield from structured_objects(child)
+    elif isinstance(value, list):
+        for child in value:
+            yield from structured_objects(child)
+
+
+def statically_hidden(element):
+    """Catch author-hidden content, including closed native disclosures."""
+    node = element
+    while node is not None:
+        attrs = node["attrs"]
+        if "hidden" in attrs or attrs.get("aria-hidden") == "true":
+            return True
+        if "sr-only" in attrs.get("class", "").split():
+            return True
+        if re.search(r"(?:display\s*:\s*none|visibility\s*:\s*hidden)", attrs.get("style", ""), re.IGNORECASE):
+            return True
+        if node["tag"] == "details" and "open" not in attrs:
+            return True
+        node = node["parent"]
+    return False
+
+
+def validate_release_content(parsed):
+    """Protect v13 badge accuracy, inquiry guidance, and organization semantics."""
+    issues = []
+    images = [e for e in parsed.elements if e["tag"] == "img" and "assets/partners/" in e["attrs"].get("src", "")]
+    seen = []
+    partner_sections = []
+    for image in images:
+        attrs = image["attrs"]
+        asset = urlparse(attrs.get("src", "")).path.removeprefix("./").lstrip("/")
+        seen.append(asset)
+        spec = PARTNER_BADGES.get(asset)
+        if spec is None:
+            issues.append(f"unapproved partner badge asset: {asset}")
+            continue
+        words = set(re.findall(r"[a-z]+", attrs.get("alt", "").lower()))
+        if not spec["alt_words"].issubset(words):
+            issues.append(f"{asset} alt text must identify its vendor and exact partner designation")
+        if "integrator" in words:
+            issues.append("the supplied Fortinet Advocate badge must not be described as Integrator")
+        try:
+            declared = (int(attrs.get("width", "")), int(attrs.get("height", "")))
+        except (ValueError, TypeError):
+            declared = None
+        if declared != spec["dimensions"]:
+            issues.append(f"{asset} requires intrinsic width/height {spec['dimensions']}, found {declared}")
+        if statically_hidden(image):
+            issues.append(f"{asset} must be visible in the partner section")
+        section = image["parent"]
+        while section is not None and section["tag"] != "section":
+            section = section["parent"]
+        if section is not None and not any(section is existing for existing in partner_sections):
+            partner_sections.append(section)
+    if sorted(seen) != sorted(PARTNER_BADGES):
+        issues.append("homepage must show exactly the supplied Dell Authorized and Fortinet Engage Advocate badges once each")
+    if any(re.search(r"\bintegrator\b", element_text(section), re.IGNORECASE) for section in partner_sections):
+        issues.append("partner copy must not claim Fortinet Integrator status")
+
+    warnings = [e for e in parsed.elements if e["attrs"].get("id") == "phi-warning"]
+    if len(warnings) != 1 or statically_hidden(warnings[0]) or not re.search(r"\bpatient\b|\bPHI\b", element_text(warnings[0]), re.IGNORECASE):
+        issues.append("contact form requires a visible patient-information warning with id=phi-warning")
+    messages = [e for e in parsed.elements if e["tag"] == "textarea" and e["attrs"].get("id") == "contact-message"]
+    if len(messages) != 1 or "phi-warning" not in messages[0]["attrs"].get("aria-describedby", "").split():
+        issues.append("the message field must reference the sensitive-information warning")
+    panels = [e for e in parsed.elements if e["attrs"].get("id") == "contact-form"]
+    privacy_links = [e for e in parsed.elements if e["tag"] == "a" and urlparse(e["attrs"].get("href", "")).path.removeprefix("./").lstrip("/") in ("privacy/", "privacy/index.html")]
+    if len(panels) != 1 or not any(inside(link, panels[0]) and not statically_hidden(link) for link in privacy_links):
+        issues.append("the contact panel requires a visible link to the Privacy Policy")
+    written_quote_links = [e for e in parsed.elements if e["tag"] == "a" and "data-booking-message" in e["attrs"]]
+    if len(written_quote_links) != 1 or written_quote_links[0]["attrs"].get("href") != "#contact-form" or not element_text(written_quote_links[0]):
+        issues.append("booking dialog requires one readable written-quote link to #contact-form")
+
+    objects = []
+    for raw_json in parsed.json_ld:
+        try:
+            objects.extend(structured_objects(json.loads(raw_json)))
+        except json.JSONDecodeError:
+            continue  # The per-document JSON check reports the parse error.
+    organizations = [item for item in objects if item.get("@id") == f"{PRODUCTION_ORIGIN}/#organization"]
+    organizations = [item for item in organizations if "@type" in item]
+    if len(organizations) != 1 or organizations[0].get("@type") != "Organization":
+        issues.append("business JSON-LD must identify one Organization without claiming a customer-facing LocalBusiness office")
+    else:
+        organization = organizations[0]
+        if any(key in organization for key in ("openingHours", "openingHoursSpecification", "hoursAvailable", "opens", "closes")):
+            issues.append("business hours belong to contactPoint.hoursAvailable, not the Organization mailing address")
+        contacts = organization.get("contactPoint", [])
+        if isinstance(contacts, dict):
+            contacts = [contacts]
+        hours = []
+        for contact in contacts if isinstance(contacts, list) else []:
+            if not isinstance(contact, dict):
+                continue
+            available = contact.get("hoursAvailable", [])
+            hours.extend([available] if isinstance(available, dict) else available if isinstance(available, list) else [])
+        expected_days = {"Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"}
+        valid_hours = False
+        for schedule in hours:
+            if not isinstance(schedule, dict):
+                continue
+            days = schedule.get("dayOfWeek", [])
+            if isinstance(days, str):
+                days = [days]
+            if not isinstance(days, list):
+                continue
+            days = {str(day).rsplit("/", 1)[-1] for day in days}
+            if schedule.get("@type") == "OpeningHoursSpecification" and days == expected_days and str(schedule.get("opens", ""))[:5] == "08:00" and str(schedule.get("closes", ""))[:5] == "17:00":
+                valid_hours = True
+        if not valid_hours:
+            issues.append("sales contactPoint.hoursAvailable must match Monday–Saturday, 08:00–17:00")
+    return issues
+
 errors = []
 phone_count = 0
 phone_display_count = 0
@@ -426,6 +553,14 @@ except ValueError as exc:
     errors.append(str(exc))
     logo_dimensions = None
 
+for asset, spec in PARTNER_BADGES.items():
+    try:
+        actual = png_dimensions(ROOT / asset)
+        if actual != spec["dimensions"]:
+            errors.append(f"Partner badge {asset} must retain original dimensions {spec['dimensions']}; found {actual}")
+    except ValueError as exc:
+        errors.append(str(exc))
+
 versioned_assets = {
     "site.css", "site.js", "nexgenbinary-logo.png", "social-preview.png",
     "favicon.ico", "favicon.svg", "favicon-16x16.png", "favicon-32x32.png",
@@ -433,7 +568,7 @@ versioned_assets = {
 }
 html_files = sorted(
     path for path in ROOT.rglob("*.html")
-    if not any(part in ("_site", ".git") for part in path.relative_to(ROOT).parts)
+    if not any(part in ("dist", "_site", ".git", "node_modules") for part in path.relative_to(ROOT).parts)
 )
 documents = {}
 for path in html_files:
@@ -515,10 +650,36 @@ for path in html_files:
             errors.append(f"{relative} phone control is not a native tel link")
         if title is not None:
             errors.append(f"{relative} phone link has an unwanted title tooltip")
+    tagged_phone_elements = [e for e in parsed.elements if "data-call-phone" in e["attrs"]]
+    if len(tagged_phone_elements) < 2:
+        errors.append(f"{relative} must retain business phone links in its header and footer")
+    for phone in tagged_phone_elements:
+        spans = [e for e in parsed.elements if e["tag"] == "span" and "phone-number-display" in e["attrs"].get("class", "").split() and inside(e, phone)]
+        if len(spans) != 1 or element_text(spans[0]) != PHONE_TEXT:
+            errors.append(f"{relative} each business phone link requires one visible phone-number-display span")
+        accessible_label = phone["attrs"].get("aria-label")
+        if accessible_label and re.sub(r"\D", "", PHONE_TEXT) not in re.sub(r"\D", "", accessible_label):
+            errors.append(f"{relative} phone accessible name must include the displayed phone number")
+    for phone in [e for e in parsed.elements if e["tag"] == "a" and e["attrs"].get("href", "").startswith("tel:")]:
+        if phone["attrs"].get("href") != PHONE_HREF or PHONE_TEXT not in element_text(phone):
+            errors.append(f"{relative} native phone destination and visible business number must remain consistent")
     for visible_text in parsed.phone_display_texts:
         phone_display_count += 1
         if visible_text.strip() != PHONE_TEXT:
             errors.append(f"{relative} phone display is not real visible text: {visible_text!r}")
+
+    footers = [e for e in parsed.elements if e["tag"] == "footer" and "site-footer" in e["attrs"].get("class", "").split()]
+    footer_links = [e for e in parsed.elements if e["tag"] == "a" and any(inside(e, footer) for footer in footers)]
+    for destination in ("privacy/index.html", "terms/index.html", "accessibility/index.html"):
+        matching = []
+        for link in footer_links:
+            try:
+                if local_target(path, link["attrs"].get("href", "")) == ROOT / destination:
+                    matching.append(link)
+            except ValueError:
+                continue  # The reference checker reports unsafe paths separately.
+        if not any(element_text(link) and not statically_hidden(link) for link in matching):
+            errors.append(f"{relative} footer requires a visible link to {destination}")
 
     if not parsed.google_links:
         errors.append(f"{relative} missing Google Business link")
@@ -557,9 +718,13 @@ for path in html_files:
             if target_document is None or fragment not in target_document.ids:
                 errors.append(f"{relative} missing local anchor: {ref}")
 
-    if relative in (Path("index.html"), Path("privacy/index.html"), Path("terms/index.html")):
-        if not parsed.canonicals or not parsed.canonicals[0].startswith(PRODUCTION_ORIGIN):
-            errors.append(f"{relative} missing production canonical URL")
+    indexable_routes = {
+        Path("index.html"): "/", Path("privacy/index.html"): "/privacy/",
+        Path("terms/index.html"): "/terms/", Path("accessibility/index.html"): "/accessibility/",
+    }
+    if relative in indexable_routes:
+        if parsed.canonicals != [PRODUCTION_ORIGIN + indexable_routes[relative]]:
+            errors.append(f"{relative} requires its exact production canonical URL")
         if not parsed.robots or not parsed.robots[0].startswith("index,follow"):
             errors.append(f"{relative} must be indexable")
     if relative == Path("book/index.html"):
@@ -571,21 +736,17 @@ for path in html_files:
         if not parsed.robots or "noindex" not in parsed.robots[0]:
             errors.append("404.html must be noindex")
 
-if phone_count != 14:
-    errors.append(f"Expected 14 phone links, found {phone_count}")
-if phone_display_count != 14:
-    errors.append(f"Expected 14 visible phone-number spans, found {phone_display_count}")
+if phone_display_count != phone_count:
+    errors.append(f"Expected one visible number per enhanced phone link; found {phone_display_count} spans and {phone_count} links")
 
 index = (ROOT / "index.html").read_text(encoding="utf-8")
 for marker in (
     "<title>Dental IT Support &amp; Managed Services in Virginia | NexGen Binary</title>",
     "Dental IT Support", "&amp; Managed Services", "Across Virginia",
-    "Future-Ready Systems. Human-Ready Support.",
     "https://formspree.io/f/mdalpbzo", "267e959c-42c0-45b2-a4d2-45621dbc4f28",
     "https://outlook.office.com/book/MeetNexGenBinary@nexgenbinary.com/",
-    "data-booking-open", "data-back-to-top", '"@type": "ProfessionalService"',
+    "data-booking-open", "data-back-to-top",
     GOOGLE_BUSINESS_URL, LINKEDIN_URL, FACEBOOK_URL,
-    '"opens": "08:00"',
     "Monday–Saturday, 8:00 AM–5:00 PM Eastern Time",
 ):
     if marker not in index:
@@ -597,17 +758,21 @@ for marker in ('data-hcaptcha-lazy', 'data-hcaptcha-load-status', 'role="status"
         errors.append(f"index.html missing deferred verification marker: {marker}")
 for issue in validate_plan_structure(documents[ROOT / "index.html"]):
     errors.append(f"index.html: {issue}")
+for issue in validate_release_content(documents[ROOT / "index.html"]):
+    errors.append(f"index.html: {issue}")
 
-privacy = (ROOT / "privacy/index.html").read_text(encoding="utf-8")
-for marker in (
-    "Cookies and Browser Storage",
-    "does not use advertising pixels or behavioral tracking",
-    "Formspree for contact-form processing",
-    "hCaptcha for spam prevention",
-    "Microsoft Bookings for consultation scheduling",
-):
-    if marker not in privacy:
-        errors.append(f"privacy/index.html missing current disclosure: {marker}")
+privacy_document = documents[ROOT / "privacy/index.html"]
+privacy_body = next((element for element in privacy_document.elements if element["tag"] == "body"), None)
+privacy_copy = element_text(privacy_body) if privacy_body else ""
+for topic in ("Formspree", "hCaptcha", "Microsoft Bookings", "cookies", "browser storage", "patient"):
+    if topic.lower() not in privacy_copy.lower():
+        errors.append(f"privacy/index.html must explain {topic}")
+if not re.search(r"does not (?:include|use)[^.]{0,140}(?:advertising|analytics|tracking)", privacy_copy, re.IGNORECASE):
+    errors.append("privacy/index.html must disclose the absence of first-party advertising/visitor tracking")
+privacy_hosts = {(urlparse(ref).hostname or "").removeprefix("www.") for ref in privacy_document.refs}
+for host in ("formspree.io", "hcaptcha.com", "microsoft.com"):
+    if host not in privacy_hosts:
+        errors.append(f"privacy/index.html requires a direct provider privacy link for {host}")
 
 site_js = (ROOT / "assets/site.js").read_text(encoding="utf-8")
 for marker in (
@@ -653,7 +818,7 @@ if f"Sitemap: {PRODUCTION_ORIGIN}/sitemap.xml" not in robots:
 try:
     sitemap = ET.parse(ROOT / "sitemap.xml")
     locations = [e.text for e in sitemap.findall('.//{http://www.sitemaps.org/schemas/sitemap/0.9}loc')]
-    expected = {f"{PRODUCTION_ORIGIN}/", f"{PRODUCTION_ORIGIN}/privacy/", f"{PRODUCTION_ORIGIN}/terms/"}
+    expected = {f"{PRODUCTION_ORIGIN}/", f"{PRODUCTION_ORIGIN}/privacy/", f"{PRODUCTION_ORIGIN}/terms/", f"{PRODUCTION_ORIGIN}/accessibility/"}
     if set(locations) != expected:
         errors.append(f"Unexpected sitemap URLs: {locations}")
     lastmods = [e.text for e in sitemap.findall('.//{http://www.sitemaps.org/schemas/sitemap/0.9}lastmod')]
@@ -683,7 +848,7 @@ if errors:
 print(
     f"Validated {len(html_files)} HTML files, {phone_count} native phone links, "
     f"{logo_count} updated logos, {anchor_count} local anchors, {aria_count} ARIA references, "
-    "unified plan comparison and mobile parity, booking quote actions, header slogans, asset versions, CSS custom properties, blue branding, business hours, social links, "
+    "unified plan comparison and mobile parity, booking quote actions, exact partner badges, visible inquiry guidance, accessibility links, Organization/contact-point schema, header slogans, asset versions, CSS custom properties, blue branding, business hours, social links, "
     "no tracking code, SEO metadata, and integration hooks. "
     "Static checks do not verify external form delivery or bookings."
 )

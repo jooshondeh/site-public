@@ -10,11 +10,16 @@ from html.parser import HTMLParser
 import re
 import struct
 from urllib.error import HTTPError, URLError
+from urllib.parse import urlparse
 from urllib.request import Request, urlopen
 
-BUILD = "production-2026-11-25-v12-brand-booking"
-CACHE = "20261125brand12"
-RELEASE_DATE = "2026-11-25"
+BUILD = "production-2026-11-29-v13-partners-accessibility"
+CACHE = "20261129v13"
+RELEASE_DATE = "2026-11-29"
+PARTNER_BADGES = {
+    "assets/partners/dell-authorized-partner-blue.png": ((879, 255), {"dell", "authorized", "partner"}),
+    "assets/partners/fortinet-engage-advocate-partner.png": ((3367, 1137), {"fortinet", "engage", "advocate", "partner"}),
+}
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--base", default="https://nexgenbinary.com", help="Site origin to check")
@@ -42,10 +47,13 @@ class ReleaseParser(HTMLParser):
         self.slogan_depth = None
         self.header_quote_count = 0
         self.footer_quote_count = 0
+        self.footer_links = []
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
         self.elements.append((tag, attrs))
+        if tag == "a" and any(t == "footer" and "site-footer" in a.get("class", "").split() for t, a in self.stack):
+            self.footer_links.append(attrs.get("href", ""))
         in_header_brand = (
             any(t == "header" and "site-header" in a.get("class", "").split() for t, a in self.stack)
             and any(t == "a" and "brand" in a.get("class", "").split() for t, a in self.stack)
@@ -99,6 +107,9 @@ def check_header_slogan(body, route):
     slogans = [" ".join(" ".join(parts).split()) for parts in parsed.header_slogans]
     if slogans != ["Virginia's Trusted IT Partner"]:
         errors.append(f"{route}: missing or incorrect slogan beneath the header logo")
+    for destination in ("privacy/", "terms/", "accessibility/"):
+        if not any(urlparse(href).path.endswith(destination) for href in parsed.footer_links):
+            errors.append(f"{route}: missing footer link to {destination}")
 
 
 def check_homepage_structure(body):
@@ -108,7 +119,7 @@ def check_homepage_structure(body):
     names = {"essentials": "Managed IT Essentials", "standard": "Managed IT Standard", "premium": "Managed IT Premium"}
     cards = [attrs for tag, attrs in parsed.elements if tag == "article" and "plan-summary" in attrs.get("class", "").split()]
     if len(cards) != 3 or sorted(card.get("data-plan", "") for card in cards) != sorted(names):
-        errors.append("/: expected the three v12 mobile managed-plan summaries")
+        errors.append("/: expected the three mobile managed-plan summaries")
     recommended = [card for card in cards if card.get("data-recommended") == "true"]
     if len(recommended) != 1 or recommended[0].get("data-plan") != "standard":
         errors.append("/: Standard must be the only recommended plan")
@@ -165,13 +176,27 @@ def check_homepage_structure(body):
         errors.append("/: coverage questions require native details disclosures")
     if "Managed IT Complete" in readable or re.search(r"[$£€]\s*\d|\bUSD\s*\d", readable):
         errors.append("/: obsolete plan wording or numeric public pricing is still deployed")
+    badges = [attrs for tag, attrs in parsed.elements if tag == "img" and "assets/partners/" in attrs.get("src", "")]
+    badge_paths = [urlparse(attrs.get("src", "")).path.removeprefix("./").lstrip("/") for attrs in badges]
+    if sorted(badge_paths) != sorted(PARTNER_BADGES):
+        errors.append("/: must show exactly the Dell Authorized and Fortinet Engage Advocate badges")
+    for attrs, asset in zip(badges, badge_paths):
+        if asset not in PARTNER_BADGES:
+            continue
+        expected, alt_words = PARTNER_BADGES[asset]
+        if not alt_words.issubset(set(re.findall(r"[a-z]+", attrs.get("alt", "").lower()))) or "integrator" in attrs.get("alt", "").lower():
+            errors.append(f"/: {asset} has incorrect partner designation in its alt text")
+        if (attrs.get("width"), attrs.get("height")) != tuple(map(str, expected)):
+            errors.append(f"/: {asset} intrinsic dimensions differ from the supplied logo")
+    if not any(tag == "a" and "data-booking-message" in attrs and attrs.get("href") == "#contact-form" for tag, attrs in parsed.elements):
+        errors.append("/: missing written-quote alternative in booking dialog")
 
 
 def fetch(route, expected_status=200):
     request = Request(
         BASE + route,
         headers={
-            "User-Agent": "NexGenBinaryProductionCheck/3.0",
+            "User-Agent": "NexGenBinaryProductionCheck/4.0",
             "Cache-Control": "no-cache",
         },
     )
@@ -207,11 +232,12 @@ checks = {
         "Monday–Saturday, 8:00 AM–5:00 PM Eastern Time",
     ],
     "/book/": common_page_markers + ["noindex,follow", "outlook.office.com/book/"],
-    "/privacy/": common_page_markers + ["Cookies and Browser Storage"],
+    "/privacy/": common_page_markers + ["Formspree", "hCaptcha", "Microsoft Bookings", "browser storage"],
     "/terms/": common_page_markers + ["Terms of Use"],
+    "/accessibility/": common_page_markers + ["Accessibility"],
     "/404.html": common_page_markers + ["noindex"],
     "/robots.txt": ["Sitemap: https://nexgenbinary.com/sitemap.xml"],
-    "/sitemap.xml": ["https://nexgenbinary.com/", RELEASE_DATE],
+    "/sitemap.xml": ["https://nexgenbinary.com/", "https://nexgenbinary.com/accessibility/", RELEASE_DATE],
     "/.well-known/security.txt": [
         "Contact: mailto:info@nexgenbinary.com",
         "Canonical: https://nexgenbinary.com/.well-known/security.txt",
@@ -232,7 +258,7 @@ for route, markers in checks.items():
     for forbidden in ("googletagmanager", "google-analytics", "assets/analytics.js", "analytics settings"):
         if forbidden in lowered:
             errors.append(f"{route}: contains removed tracking content: {forbidden}")
-    if route in ("/", "/book/", "/privacy/", "/terms/", "/404.html"):
+    if route in ("/", "/book/", "/privacy/", "/terms/", "/accessibility/", "/404.html"):
         check_header_slogan(body, route)
     if route == "/":
         check_homepage_structure(body)
@@ -251,6 +277,7 @@ for asset in (
     "assets/site.css", "assets/site.js", "nexgenbinary-logo.png", "social-preview.png",
     "favicon.ico", "favicon.svg", "favicon-16x16.png", "favicon-32x32.png",
     "favicon-192x192.png", "favicon-512x512.png", "apple-touch-icon.png",
+    *PARTNER_BADGES,
 ):
     data = fetch(f"/{asset}?v={CACHE}")
     if data is None:
@@ -258,8 +285,8 @@ for asset in (
     previous_errors = len(errors)
     if not data:
         errors.append(f"/{asset}: the deployed asset is empty")
-    if asset in ("nexgenbinary-logo.png", "social-preview.png"):
-        expected = (960, 396) if asset == "nexgenbinary-logo.png" else (1200, 630)
+    if asset in ("nexgenbinary-logo.png", "social-preview.png") or asset in PARTNER_BADGES:
+        expected = PARTNER_BADGES[asset][0] if asset in PARTNER_BADGES else (960, 396) if asset == "nexgenbinary-logo.png" else (1200, 630)
         if len(data) < 24 or data[:8] != b"\x89PNG\r\n\x1a\n" or data[12:16] != b"IHDR":
             errors.append(f"/{asset}: not a valid PNG header")
         elif struct.unpack(">II", data[16:24]) != expected:

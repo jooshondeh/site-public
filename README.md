@@ -1,36 +1,47 @@
 # NexGen Binary public website
 
-Production static website for **NexGen Binary LLC**.
+Static website for **NexGen Binary LLC**, prepared for the existing GitHub Pages deployment at [nexgenbinary.com](https://nexgenbinary.com/).
 
-- Website: https://nexgenbinary.com/
-- Repository: `jooshondeh/site-public`
-- Hosting: GitHub Pages through `.github/workflows/static.yml`
-- Current release: `production-2026-11-25-v9-blue-brand`
-- Shared asset cache version: `20261125brand9`
-- Contact form: Formspree with deferred hCaptcha verification
-- Scheduling: Microsoft Bookings, with a visible separate-tab fallback
+- Release: `production-2026-11-29-v13-partners-accessibility`
+- Shared asset version: `20261129v13`
+- Deployment workflow: `.github/workflows/static.yml`
+- Build: Python standard library; no framework or package installation required
+- Contact: Formspree with deferred hCaptcha verification
+- Scheduling: Microsoft Bookings with direct-link and written-inquiry alternatives
 
-## Release documentation
+## Start here
 
-See [v9 release notes](docs/RELEASE-NOTES-v9.md) for branding, responsive fixes,
-testing scope, upload instructions and production verification limits.
-The machine-readable results are in [the compatibility audit](docs/COMPATIBILITY-AUDIT.json).
+1. [Deployment and rollback instructions](docs/DEPLOYMENT.md)
+2. [Website review, changes, and follow-up actions](docs/WEBSITE-REVIEW-2026-11-29.md)
+3. [Verification record and limitations](docs/VERIFICATION-2026-11-29.json)
 
-## Validation
+**Extract the upload ZIP and place its contents at the repository root.** Do not upload the ZIP itself or nest the site inside another folder. Include `.github`, `.well-known`, `.nojekyll`, and `CNAME` along with the ordinary files. The package does not change GitHub account settings, DNS, Search Console, or service-provider accounts.
+
+## Validate and build
+
+Run from the repository root:
 
 ```bash
+python3 scripts/render_service_plans.py --check
 python3 scripts/validate_site.py .
 node --check assets/site.js
+python3 scripts/build_site.py
+python3 scripts/validate_site.py _site --clean
 ```
 
-After deployment, an optional public read-only check is available:
+The builder copies an explicit list of public files into `_site/`. Repository documentation and development scripts are excluded from the deployed website. The GitHub workflow validates both source and build output before publishing. Keep its pinned action references and permissions intact unless intentionally maintaining the workflow.
+
+For a local preview build, use `python3 scripts/build_site.py --output dist`. Both `_site/` and `dist/` are replaceable build outputs, not the source to upload to the repository.
+
+## Maintain service plans
+
+Edit `scripts/service-plans.json`, then run:
 
 ```bash
-python3 scripts/check_live_site.py
+python3 scripts/render_service_plans.py
+python3 scripts/render_service_plans.py --check
 ```
 
-The existing workflow builds from an explicit file allowlist, validates source
-and clean output, and excludes repository documentation/scripts from the public
-deployment. Keep that workflow and the shared validator synchronized with release
-metadata. The public hCaptcha site key and Formspree endpoint are client-side
-configuration; provider delivery and booking access require a live post-deploy check.
+Commit the JSON and updated `index.html` together. This keeps the desktop comparison and mobile cards consistent. The published plans remain readable without JavaScript.
+
+Keep partner status, business details, and privacy information accurate as services change. Do not add credentials, customer records, signed-in portal PDFs, or private account exports to this public repository.

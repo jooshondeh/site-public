@@ -1,5 +1,5 @@
 
-/* NexGen Binary — v12 brand, unified plan comparison, and booking refinement, November 2026. */
+/* NexGen Binary — v13 partner, content, and accessibility refinement, November 2026. */
 :root {
   color-scheme: light;
   --brand-blue: #144681;
@@ -1719,4 +1719,77 @@ a.footer-phone-button:hover {
   .is-recommended { outline: 2px solid Highlight; }
   .plan-comparison th, .plan-comparison td { border-color: CanvasText; }
   .contact-form-refined select { appearance: auto; background-image: none; }
+}
+
+/* v13: concise audience context, intact partner badges, and accessible inquiry routes. */
+.hero-audience { max-width: 600px; margin: 18px 0 0; color: #d9eafe; font-size: 1rem; line-height: 1.6; }
+.brand-tagline { white-space: normal; text-align: center; overflow-wrap: normal; }
+.site-header .brand { max-width: calc(100% - 64px); }
+@media (min-width: 1081px) {
+  .primary-nav, .nav-list { flex-wrap: wrap; }
+}
+.hero-copy .hero-subtitle { margin-top: 22px; }
+.partner-section { padding-block: 52px; background: #f7faff; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.partner-layout { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 2fr); gap: 36px; align-items: center; }
+.partner-intro .section-title { margin-bottom: 16px; font-size: clamp(1.7rem, 2.6vw, 2.15rem); line-height: 1.2; }
+.partner-intro > p:last-child { margin-bottom: 0; }
+.partner-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.partner-card { min-width: 0; border: 1px solid var(--border); border-radius: 16px; background: #fff; overflow: hidden; }
+.partner-logo-stage { display: flex; align-items: center; justify-content: center; min-height: 142px; padding: 28px 24px; background: #fff; }
+.partner-logo { height: auto; object-fit: contain; }
+.partner-logo-dell { width: 240px; min-width: 171px; }
+.partner-logo-fortinet { width: 260px; }
+.partner-card-copy { padding: 0 24px 26px; }
+.partner-card-copy h3 { margin: 0 0 9px; color: var(--text-strong); font-size: 1.0625rem; line-height: 1.4; }
+.partner-card-copy p { margin: 0; font-size: 1rem; line-height: 1.6; }
+.partner-attribution { padding-block: 0 24px; }
+.partner-attribution p { max-width: 1040px; margin: 0; color: #c6d5e6; font-size: .8125rem; line-height: 1.6; }
+.plan-quote-note, .plan-scope-note { max-width: 980px; margin: 22px auto 0; text-align: center; }
+.plan-quote-note a { font-weight: 700; }
+.plan-scope-note { margin-top: 12px; font-size: .9375rem; }
+.audience-grid-expanded { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.audience-grid-expanded .audience-card:last-child { grid-column: auto; }
+.form-privacy-note { grid-column: 1 / -1; margin: 0; padding: 12px 14px; border-left: 3px solid var(--brand-blue); border-radius: 0 8px 8px 0; background: var(--surface-soft); font-size: .875rem; line-height: 1.55; }
+.form-privacy-summary { flex: 1 1 100%; order: 3; margin: 0; color: var(--text-muted); font-size: .875rem; line-height: 1.6; }
+.form-privacy-summary a { font-weight: 650; }
+.form-actions-refined .form-status { order: 4; }
+.nb-booking-fallback { display: flex; flex-direction: column; align-items: stretch; gap: 4px; }
+.nb-booking-fallback-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.nb-booking-message { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 6px; font-size: .875rem; font-weight: 650; text-align: center; }
+.policy-updated { color: var(--text-muted); font-size: .9375rem; }
+main:focus { outline: none; }
+main, #contact-form { scroll-margin-top: calc(var(--header-height) + 20px); }
+.footer-legal { flex-wrap: wrap; }
+.footer-legal a { min-height: 36px; padding-block: 7px; }
+@media (max-width: 1080px) {
+  .partner-layout { grid-template-columns: 1fr; gap: 24px; }
+  .partner-intro { max-width: 720px; }
+}
+@media (max-width: 700px) {
+  .hero-audience { font-size: .9375rem; margin-top: 14px; }
+  .partner-grid { grid-template-columns: 1fr; max-width: 520px; width: 100%; margin-inline: auto; }
+  .partner-intro { text-align: center; }
+  .partner-section { padding-block: 40px; }
+  .partner-logo-stage { min-height: 136px; }
+  .audience-grid-expanded { grid-template-columns: 1fr; }
+  .plan-quote-note, .plan-scope-note { max-width: 680px; text-align: left; }
+  .nb-booking-subtitle { display: block; grid-column: 1 / -1; margin: 4px 0 0; font-size: .875rem; line-height: 1.4; }
+  .nb-booking-fallback-row .button { width: auto; min-height: 40px; }
+  .nb-booking-message { min-height: 40px; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .nb-booking-subtitle, .nb-booking-phi { display: none; }
+  .nb-booking-fallback { flex-direction: row; align-items: center; justify-content: space-between; gap: 14px; padding-block: 6px; }
+  .nb-booking-fallback-row p { display: none; }
+  .nb-booking-message { max-width: 58%; }
+}
+@media (forced-colors: active) {
+  .partner-card, .form-privacy-note { border: 1px solid CanvasText; }
+  .partner-logo-stage, .partner-logo { forced-color-adjust: none; background: #fff; }
+}
+@media print {
+  .partner-layout { display: block; }
+  .partner-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 18px; }
+  .partner-card { break-inside: avoid; }
+  .partner-section { border: 0; }
 }

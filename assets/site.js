@@ -208,7 +208,21 @@
     } else if (typeof mobileBreakpoint.addListener === 'function') {
       mobileBreakpoint.addListener(closeNav);
     }
-    navLinks.forEach((link) => link.addEventListener('click', closeNav));
+    navLinks.forEach((link) => link.addEventListener('click', (event) => {
+      const keyboardSelection = event.detail === 0 && mobileBreakpoint.matches && nav.classList.contains('is-open');
+      closeNav();
+      if (!keyboardSelection || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      const href = link.getAttribute('href') || '';
+      if (!href.startsWith('#')) return;
+      const destination = document.getElementById(href.slice(1));
+      if (!(destination instanceof HTMLElement)) return;
+      // Keep keyboard focus with the selected section when its menu link hides.
+      // Native anchor navigation still owns the URL and the reduced-motion scroll.
+      const addedTabindex = !destination.hasAttribute('tabindex');
+      if (addedTabindex) destination.setAttribute('tabindex', '-1');
+      destination.focus({ preventScroll: true });
+      if (addedTabindex) destination.addEventListener('blur', () => destination.removeAttribute('tabindex'), { once: true });
+    }));
   }
 
   const sectionLinks = navLinks.filter((link) => {
@@ -373,6 +387,17 @@
   const bookingTitle = bookingModal?.querySelector('.nb-booking-title');
   const bookingSubtitle = bookingModal?.querySelector('.nb-booking-subtitle');
   const bookingPlanContext = bookingModal?.querySelector('[data-booking-plan-context]');
+  const contactInterest = document.getElementById('contact-interest');
+  document.querySelectorAll('a[data-contact-interest]').forEach((link) => {
+    link.addEventListener('click', (event) => {
+      if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button > 0) return;
+      const interest = link.dataset.contactInterest || '';
+      if (contactInterest instanceof HTMLSelectElement && [...contactInterest.options].some((option) => option.value === interest)) {
+        contactInterest.value = interest;
+      }
+      // Keep the link's normal #contact-form destination and no-script fallback.
+    });
+  });
   const bookingDefaults = {
     title: bookingTitle?.textContent || '',
     subtitle: bookingSubtitle?.textContent || ''
@@ -414,15 +439,18 @@
     if (bookingTitle) bookingTitle.textContent = plan ? 'Request a Quote' : bookingDefaults.title;
     if (bookingSubtitle) {
       bookingSubtitle.textContent = plan
-        ? 'Choose a convenient time to discuss your practice and the right level of support.'
+        ? 'Please mention this plan in your booking notes, or send your requirements using the message link below.'
         : bookingDefaults.subtitle;
     }
     if (bookingPlanContext) {
       bookingPlanContext.textContent = plan;
       bookingPlanContext.hidden = !plan;
     }
-    // Plan context stays in this dialog; the booking provider URL and form
-    // values are unchanged, and generic openers always restore the defaults.
+    if (plan && contactInterest instanceof HTMLSelectElement && [...contactInterest.options].some((option) => option.value === plan)) {
+      contactInterest.value = plan;
+    }
+    // Remember an explicitly selected plan for a written inquiry. Microsoft
+    // Bookings receives its unchanged URL; the plan is not sent to the provider.
     if (!bookingFrame.getAttribute('src')) bookingFrame.src = bookingFrame.dataset.src || '';
     closeNav();
     bookingModal.classList.add('is-open');
@@ -438,7 +466,7 @@
     window.setTimeout(() => bookingModal.querySelector('.nb-booking-close')?.focus({ preventScroll: true }), 0);
   };
 
-  const closeBooking = (event) => {
+  const closeBooking = (event, { restoreFocus = true } = {}) => {
     event?.preventDefault();
     if (!bookingModal?.classList.contains('is-open')) return;
     if (nativeDialog(bookingModal) && bookingModal.open) bookingModal.close();
@@ -451,6 +479,7 @@
     document.body.classList.remove('nb-modal-open');
     const returnFocus = bookingReturnFocus;
     bookingReturnFocus = null;
+    if (!restoreFocus) return;
     window.setTimeout(() => {
       if (bookingModal.classList.contains('is-open')) return;
       if (isVisibleBookingOpener(returnFocus)) {
@@ -479,6 +508,20 @@
 
   bookingOpeners.forEach((opener) => opener.addEventListener('click', openBooking));
   bookingClosers.forEach((closer) => closer.addEventListener('click', closeBooking));
+  bookingModal?.querySelectorAll('[data-booking-message]').forEach((link) => {
+    link.addEventListener('click', (event) => {
+      if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button > 0) return;
+      const contactPanel = document.getElementById('contact-form');
+      const contactName = document.getElementById('contact-name');
+      if (!(contactPanel instanceof HTMLElement) || !(contactName instanceof HTMLElement)) return;
+      closeBooking(event, { restoreFocus: false });
+      history.replaceState(history.state, document.title, `${window.location.pathname}${window.location.search}#contact-form`);
+      // Move only after the visitor chooses this path; preserve every field and
+      // the plan selection, and prevent a delayed focus return to the quote CTA.
+      contactName.focus({ preventScroll: true });
+      scrollToElement(contactPanel, 'start');
+    });
+  });
   bookingModal?.addEventListener('cancel', closeBooking);
   bookingModal?.addEventListener('close', closeBooking);
   document.addEventListener('focusin', (event) => {
@@ -927,6 +970,9 @@
       backToTop.setAttribute('aria-hidden', String(!visible));
     };
     backToTop.addEventListener('click', () => {
+      // The floating button hides near the top. Move focus to a stable visible
+      // control before scrolling so keyboard users can continue from the header.
+      header?.querySelector('.brand')?.focus({ preventScroll: true });
       releaseNamedFragment();
       window.scrollTo({ top: 0, behavior: reducedMotion.matches ? 'auto' : 'smooth' });
     });
