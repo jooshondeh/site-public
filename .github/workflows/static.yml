@@ -35,39 +35,7 @@ jobs:
         run: python3 scripts/validate_site.py .
 
       - name: Build clean deployment artifact
-        shell: bash
-        run: |
-          set -euo pipefail
-          rm -rf _site
-          mkdir -p _site/.well-known
-
-          cp \
-            index.html \
-            404.html \
-            robots.txt \
-            sitemap.xml \
-            social-preview.png \
-            nexgenbinary-logo.png \
-            favicon.ico \
-            favicon.svg \
-            favicon-16x16.png \
-            favicon-32x32.png \
-            favicon-192x192.png \
-            favicon-512x512.png \
-            apple-touch-icon.png \
-            _site/
-
-          cp -R assets book privacy terms _site/
-
-          printf '%s\n' 'nexgenbinary.com' > _site/CNAME
-          : > _site/.nojekyll
-
-          cat > _site/.well-known/security.txt <<'EOF'
-          Contact: mailto:info@nexgenbinary.com
-          Expires: 2027-07-24T23:59:59Z
-          Preferred-Languages: en
-          Canonical: https://nexgenbinary.com/.well-known/security.txt
-          EOF
+        run: python3 scripts/build_site.py
 
       - name: Validate deployment artifact
         run: python3 scripts/validate_site.py _site --clean
