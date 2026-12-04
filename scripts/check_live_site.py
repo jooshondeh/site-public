@@ -13,9 +13,10 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlparse
 from urllib.request import Request, urlopen
 
-BUILD = "production-2026-11-29-v13-partners-accessibility"
-CACHE = "20261129v13"
-RELEASE_DATE = "2026-11-29"
+BUILD = "production-2026-12-04-v14-brand-footer"
+CACHE = "20261204v14"
+# Last substantive content update; a layout-only release does not reset this date.
+CONTENT_MODIFIED_DATE = "2026-11-29"
 PARTNER_BADGES = {
     "assets/partners/dell-authorized-partner-blue.png": ((879, 255), {"dell", "authorized", "partner"}),
     "assets/partners/fortinet-engage-advocate-partner.png": ((3367, 1137), {"fortinet", "engage", "advocate", "partner"}),
@@ -54,9 +55,9 @@ class ReleaseParser(HTMLParser):
         self.elements.append((tag, attrs))
         if tag == "a" and any(t == "footer" and "site-footer" in a.get("class", "").split() for t, a in self.stack):
             self.footer_links.append(attrs.get("href", ""))
-        in_header_brand = (
+        in_header_outside_brand = (
             any(t == "header" and "site-header" in a.get("class", "").split() for t, a in self.stack)
-            and any(t == "a" and "brand" in a.get("class", "").split() for t, a in self.stack)
+            and not any(t == "a" and "brand" in a.get("class", "").split() for t, a in self.stack)
         )
         if "data-booking-plan" in attrs:
             if any(t == "thead" for t, a in self.stack):
@@ -65,7 +66,7 @@ class ReleaseParser(HTMLParser):
                 self.footer_quote_count += 1
         if tag not in self.VOID_TAGS:
             self.stack.append((tag, attrs))
-        if "brand-tagline" in attrs.get("class", "").split() and in_header_brand:
+        if "header-slogan" in attrs.get("class", "").split() and in_header_outside_brand:
             self.header_slogans.append([])
             self.slogan_depth = len(self.stack)
         if tag in ("script", "style", "svg"):
@@ -106,7 +107,7 @@ def check_header_slogan(body, route):
     parsed.close()
     slogans = [" ".join(" ".join(parts).split()) for parts in parsed.header_slogans]
     if slogans != ["Virginia's Trusted IT Partner"]:
-        errors.append(f"{route}: missing or incorrect slogan beneath the header logo")
+        errors.append(f"{route}: missing or incorrect slogan in its own header row outside the logo link")
     for destination in ("privacy/", "terms/", "accessibility/"):
         if not any(urlparse(href).path.endswith(destination) for href in parsed.footer_links):
             errors.append(f"{route}: missing footer link to {destination}")
@@ -237,7 +238,7 @@ checks = {
     "/accessibility/": common_page_markers + ["Accessibility"],
     "/404.html": common_page_markers + ["noindex"],
     "/robots.txt": ["Sitemap: https://nexgenbinary.com/sitemap.xml"],
-    "/sitemap.xml": ["https://nexgenbinary.com/", "https://nexgenbinary.com/accessibility/", RELEASE_DATE],
+    "/sitemap.xml": ["https://nexgenbinary.com/", "https://nexgenbinary.com/accessibility/", CONTENT_MODIFIED_DATE],
     "/.well-known/security.txt": [
         "Contact: mailto:info@nexgenbinary.com",
         "Canonical: https://nexgenbinary.com/.well-known/security.txt",

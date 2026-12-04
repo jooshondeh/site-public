@@ -17,9 +17,10 @@ args = parser.parse_args()
 
 ROOT = Path(args.root).resolve()
 PRODUCTION_ORIGIN = "https://nexgenbinary.com"
-BUILD = "production-2026-11-29-v13-partners-accessibility"
-CACHE = "20261129v13"
-RELEASE_DATE = "2026-11-29"
+BUILD = "production-2026-12-04-v14-brand-footer"
+CACHE = "20261204v14"
+# Last substantive content update; a layout-only release does not reset this date.
+CONTENT_MODIFIED_DATE = "2026-11-29"
 PHONE_HREF = "tel:+18044609640"
 PHONE_TEXT = "(804) 460-9640"
 GOOGLE_BUSINESS_URL = "https://share.google/UWWubeCa8CN4sffAM"
@@ -172,9 +173,11 @@ def inside(element, ancestor):
 def validate_header_slogan(parsed):
     headers = [e for e in parsed.elements if e["tag"] == "header" and "site-header" in e["attrs"].get("class", "").split()]
     brands = [e for e in parsed.elements if e["tag"] == "a" and "brand" in e["attrs"].get("class", "").split() and any(inside(e, header) for header in headers)]
-    slogans = [e for e in parsed.elements if "brand-tagline" in e["attrs"].get("class", "").split() and any(inside(e, brand) for brand in brands)]
+    slogans = [e for e in parsed.elements if "header-slogan" in e["attrs"].get("class", "").split() and any(inside(e, header) for header in headers)]
     if len(headers) != 1 or len(brands) != 1 or len(slogans) != 1 or element_text(slogans[0]) != "Virginia's Trusted IT Partner":
-        return ["header brand link must contain one brand-tagline reading Virginia's Trusted IT Partner"]
+        return ["header must contain one independent header-slogan reading Virginia's Trusted IT Partner"]
+    if slogans[0]["parent"] is not headers[0] or any(inside(slogans[0], brand) for brand in brands):
+        return ["header slogan must occupy its own row outside the logo link and navigation"]
     return []
 
 
@@ -822,8 +825,8 @@ try:
     if set(locations) != expected:
         errors.append(f"Unexpected sitemap URLs: {locations}")
     lastmods = [e.text for e in sitemap.findall('.//{http://www.sitemaps.org/schemas/sitemap/0.9}lastmod')]
-    if len(lastmods) != len(expected) or any(value != RELEASE_DATE for value in lastmods):
-        errors.append(f"Sitemap lastmod values are stale: {lastmods}")
+    if len(lastmods) != len(expected) or any(value != CONTENT_MODIFIED_DATE for value in lastmods):
+        errors.append(f"Sitemap lastmod must match the substantive content update: {lastmods}")
 except ET.ParseError as exc:
     errors.append(f"Invalid sitemap.xml: {exc}")
 

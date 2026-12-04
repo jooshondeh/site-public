@@ -1,5 +1,5 @@
 
-/* NexGen Binary — v13 partner, content, and accessibility refinement, November 2026. */
+/* NexGen Binary — v14 independent slogan and responsive footer, December 2026. */
 :root {
   color-scheme: light;
   --brand-blue: #144681;
@@ -31,8 +31,8 @@
   --radius-sm: 12px;
   --radius-md: 18px;
   --radius-lg: 24px;
-  --header-min-height: 104px;
-  --header-height: 105px;
+  --header-min-height: 84px;
+  --header-height: 114px;
   --max-width: 1240px;
 }
 
@@ -133,9 +133,23 @@ button, a { -webkit-tap-highlight-color: transparent; }
   object-fit: contain;
   flex: 0 0 auto;
 }
-.site-header .brand { flex-direction: column; justify-content: center; gap: 3px; }
+.site-header .brand { flex: 0 0 auto; }
 .site-header .brand-logo { width: 176px; }
-.brand-tagline { color: var(--navy-900); font-size: 0.875rem; font-weight: 600; line-height: 1.4; letter-spacing: 0; white-space: nowrap; }
+/* The slogan belongs to the site, in a separate row outside the logo link. */
+.header-slogan {
+  margin: 0;
+  padding: 4px max(14px, env(safe-area-inset-right)) 4px max(14px, env(safe-area-inset-left));
+  border-top: 1px solid var(--border);
+  color: var(--navy-900);
+  background: var(--header-top);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: break-word;
+}
 .nav-toggle {
   display: none;
   width: 44px;
@@ -697,7 +711,7 @@ textarea.form-control { min-height: 250px; resize: vertical; flex: 1; }
 .error-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 24px; }
 
 @media (max-width: 1080px) {
-  :root { --header-min-height: 100px; --header-height: 101px; }
+  :root { --header-min-height: 80px; --header-height: 110px; }
   .site-header .brand-logo { width: 164px; height: auto; }
   .js .nav-toggle { display: block; margin-left: auto; flex: 0 0 44px; }
   .js .primary-nav {
@@ -732,7 +746,7 @@ textarea.form-control { min-height: 250px; resize: vertical; flex: 1; }
 }
 
 @media (max-width: 1000px) {
-  .hero-inner { grid-template-columns: 1fr; min-height: 0; gap: 28px; }
+  .hero-inner { grid-template-columns: minmax(0, 1fr); min-height: 0; gap: 28px; }
   .hero-copy { max-width: 830px; }
   .hero-panel { max-width: none; }
   .hero-title span { display: inline; }
@@ -757,7 +771,7 @@ textarea.form-control { min-height: 250px; resize: vertical; flex: 1; }
 }
 
 @media (max-width: 700px) {
-  :root { --header-min-height: 92px; --header-height: 93px; }
+  :root { --header-min-height: 72px; --header-height: 102px; }
   .site-shell { width: min(var(--max-width), calc(100% - 28px)); }
   .header-inner { gap: 10px; }
   .brand { gap: 9px; }
@@ -1435,6 +1449,9 @@ a.footer-phone-button:hover {
 .site-footer a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .contact-item > div, .plan-feature, .plan-value, .footer-main > div,
 .booking-embed-card, .booking-info-card, .error-card { min-width: 0; }
+/* Let enlarged text reflow inside content cards instead of widening their grid. */
+.hero-copy, .hero-panel, .trust-item, .service-card,
+.project-heading > div, .coverage-layout > div, .about-refined > div { min-width: 0; overflow-wrap: anywhere; }
 .contact-value, .footer-list a, .prose a, .booking-info-card a,
 .plan-feature, .plan-value, .form-status { overflow-wrap: anywhere; }
 .footer-social-link { width: 44px; height: 44px; flex-basis: 44px; }
@@ -1495,7 +1512,7 @@ a.footer-phone-button:hover {
   .error-page { padding-inline: 14px; }
 }
 @media (max-height: 500px) and (orientation: landscape) {
-  :root { --header-min-height: 78px; --header-height: 79px; }
+  :root { --header-min-height: 56px; --header-height: 86px; }
   .header-inner { padding-block: 3px; }
   .site-header .brand-logo { width: 120px; }
   .nb-booking-header { min-height: 54px; padding-block: 8px; }
@@ -1511,7 +1528,7 @@ a.footer-phone-button:hover {
 }
 
 /* v11 — concise services, shared plan data, and a unified contact panel. */
-.section-kicker { font-size: 0.875rem; font-weight: 800; letter-spacing: 0.1em; }
+.section-kicker { font-size: 0.875rem; font-weight: 800; letter-spacing: 0.1em; overflow-wrap: anywhere; }
 .page-hero .section-kicker { color: var(--accent-on-dark); }
 .section-context { max-width: 950px; margin: 24px auto 0; text-align: center; font-size: 1rem; }
 .section-context a, .text-link { font-weight: 700; text-underline-offset: 4px; }
@@ -1664,18 +1681,18 @@ a.footer-phone-button:hover {
   .plan-mobile-details dd { margin: 4px 0 0; line-height: 1.5; }
   .plan-comparison-wrap { display: none; }
   .coverage-notes { max-width: 680px; margin-inline: auto; grid-template-columns: 1fr; gap: 18px; }
-  .coverage-layout { grid-template-columns: 1fr; gap: 24px; }
+  .coverage-layout { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .coverage-intro { max-width: 680px; }
   .contact-panel { grid-template-columns: 1fr; }
   .contact-details { border-right: 0; border-bottom: 1px solid var(--border); }
   .contact-details .contact-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 24px; }
   .contact-details .contact-item { align-self: start; }
   .contact-scheduling { margin-top: 0; padding-top: 20px; }
-  .about-refined { grid-template-columns: 1fr; gap: 28px; }
+  .about-refined { grid-template-columns: minmax(0, 1fr); gap: 28px; }
 }
 @media (max-width: 700px) {
-  .trust-grid { grid-template-columns: 1fr; gap: 24px; }
-  .services-grid-refined { grid-template-columns: 1fr; gap: 18px; }
+  .trust-grid { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .services-grid-refined { grid-template-columns: minmax(0, 1fr); gap: 18px; }
   .services-grid-refined .service-card { padding: 24px; }
   .practice-path { padding: 24px; }
   .practice-path-list { gap: 20px; }
@@ -1685,6 +1702,9 @@ a.footer-phone-button:hover {
   .contact-details, .contact-message-panel { padding: 24px; }
   .contact-details .contact-list { grid-template-columns: 1fr; }
   .contact-form-refined { grid-template-columns: 1fr; }
+  .project-heading > div { max-width: 100%; }
+  .phone-number-display { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+  .header-call { white-space: normal; }
   .contact-panel { border-radius: 16px; }
   .coverage-notes { padding: 20px; }
   .section-context { text-align: left; }
@@ -1723,8 +1743,6 @@ a.footer-phone-button:hover {
 
 /* v13: concise audience context, intact partner badges, and accessible inquiry routes. */
 .hero-audience { max-width: 600px; margin: 18px 0 0; color: #d9eafe; font-size: 1rem; line-height: 1.6; }
-.brand-tagline { white-space: normal; text-align: center; overflow-wrap: normal; }
-.site-header .brand { max-width: calc(100% - 64px); }
 @media (min-width: 1081px) {
   .primary-nav, .nav-list { flex-wrap: wrap; }
 }
@@ -1743,7 +1761,7 @@ a.footer-phone-button:hover {
 .partner-card-copy h3 { margin: 0 0 9px; color: var(--text-strong); font-size: 1.0625rem; line-height: 1.4; }
 .partner-card-copy p { margin: 0; font-size: 1rem; line-height: 1.6; }
 .partner-attribution { padding-block: 0 24px; }
-.partner-attribution p { max-width: 1040px; margin: 0; color: #c6d5e6; font-size: .8125rem; line-height: 1.6; }
+.partner-attribution p { max-width: none; margin: 0; color: #c6d5e6; font-size: .8125rem; line-height: 1.6; white-space: normal; overflow-wrap: break-word; }
 .plan-quote-note, .plan-scope-note { max-width: 980px; margin: 22px auto 0; text-align: center; }
 .plan-quote-note a { font-weight: 700; }
 .plan-scope-note { margin-top: 12px; font-size: .9375rem; }

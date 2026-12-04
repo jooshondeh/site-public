@@ -2,8 +2,8 @@
 
 Static website for **NexGen Binary LLC**, prepared for the existing GitHub Pages deployment at [nexgenbinary.com](https://nexgenbinary.com/).
 
-- Release: `production-2026-11-29-v13-partners-accessibility`
-- Shared asset version: `20261129v13`
+- Release: `production-2026-12-04-v14-brand-footer`
+- Shared asset version: `20261204v14`
 - Deployment workflow: `.github/workflows/static.yml`
 - Build: Python standard library; no framework or package installation required
 - Contact: Formspree with deferred hCaptcha verification
@@ -12,10 +12,10 @@ Static website for **NexGen Binary LLC**, prepared for the existing GitHub Pages
 ## Start here
 
 1. [Deployment and rollback instructions](docs/DEPLOYMENT.md)
-2. [Website review, changes, and follow-up actions](docs/WEBSITE-REVIEW-2026-11-29.md)
-3. [Verification record and limitations](docs/VERIFICATION-2026-11-29.json)
+2. [Website review, changes, and follow-up actions](docs/WEBSITE-REVIEW-2026-12-04.md)
+3. [Verification record and limitations](docs/VERIFICATION-2026-12-04.json)
 
-**Extract the upload ZIP and place its contents at the repository root.** Do not upload the ZIP itself or nest the site inside another folder. Include `.github`, `.well-known`, `.nojekyll`, and `CNAME` along with the ordinary files. The package does not change GitHub account settings, DNS, Search Console, or service-provider accounts.
+**Extract the replacement ZIP and upload its contents into the existing repository root, replacing matching files and merging the included folders.** This is an update for the supplied `site-public-main(5).zip`, not a standalone empty-repository installation. Keep every existing file that the replacement ZIP does not include. Do not upload the ZIP itself or create a nested site folder. The complete active workflow is included at `.github/workflows/static.yml`; the root `static.yml` is an identical reference copy. The package does not change GitHub account settings, DNS, Search Console, or service-provider accounts.
 
 ## Validate and build
 
