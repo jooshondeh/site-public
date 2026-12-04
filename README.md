@@ -2,8 +2,8 @@
 
 Static website for **NexGen Binary LLC**, prepared for the existing GitHub Pages deployment at [nexgenbinary.com](https://nexgenbinary.com/).
 
-- Release: `production-2026-12-04-v14-brand-footer`
-- Shared asset version: `20261204v14`
+- Release: `production-2026-12-04-v15-typography`
+- Shared asset version: `20261204v15`
 - Deployment workflow: `.github/workflows/static.yml`
 - Build: Python standard library; no framework or package installation required
 - Contact: Formspree with deferred hCaptcha verification
@@ -11,11 +11,11 @@ Static website for **NexGen Binary LLC**, prepared for the existing GitHub Pages
 
 ## Start here
 
-1. [Deployment and rollback instructions](docs/DEPLOYMENT.md)
-2. [Website review, changes, and follow-up actions](docs/WEBSITE-REVIEW-2026-12-04.md)
-3. [Verification record and limitations](docs/VERIFICATION-2026-12-04.json)
+1. [Current font update: upload instructions and verification](docs/FONT-UPDATE-2026-12-04.md)
+2. [Deployment and rollback instructions](docs/DEPLOYMENT.md)
+3. [Earlier website review and follow-up actions](docs/WEBSITE-REVIEW-2026-12-04.md)
 
-**Extract the replacement ZIP and upload its contents into the existing repository root, replacing matching files and merging the included folders.** This is an update for the supplied `site-public-main(5).zip`, not a standalone empty-repository installation. Keep every existing file that the replacement ZIP does not include. Do not upload the ZIP itself or create a nested site folder. The complete active workflow is included at `.github/workflows/static.yml`; the root `static.yml` is an identical reference copy. The package does not change GitHub account settings, DNS, Search Console, or service-provider accounts.
+**Extract the font update ZIP and upload its contents into the existing repository root, replacing matching files and merging the included folders.** This incremental update follows the v14 brand/footer replacement files. Keep every existing file that the font update does not include. Upload the extracted contents, preserving their paths; do not create a nested site folder. The existing GitHub Pages workflow builds and publishes the update. Font files, copyright notices, and licenses must remain together under `assets/fonts/`.
 
 ## Validate and build
 

@@ -13,8 +13,8 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlparse
 from urllib.request import Request, urlopen
 
-BUILD = "production-2026-12-04-v14-brand-footer"
-CACHE = "20261204v14"
+BUILD = "production-2026-12-04-v15-typography"
+CACHE = "20261204v15"
 # Last substantive content update; a layout-only release does not reset this date.
 CONTENT_MODIFIED_DATE = "2026-11-29"
 PARTNER_BADGES = {

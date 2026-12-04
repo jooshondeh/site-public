@@ -17,8 +17,8 @@ args = parser.parse_args()
 
 ROOT = Path(args.root).resolve()
 PRODUCTION_ORIGIN = "https://nexgenbinary.com"
-BUILD = "production-2026-12-04-v14-brand-footer"
-CACHE = "20261204v14"
+BUILD = "production-2026-12-04-v15-typography"
+CACHE = "20261204v15"
 # Last substantive content update; a layout-only release does not reset this date.
 CONTENT_MODIFIED_DATE = "2026-11-29"
 PHONE_HREF = "tel:+18044609640"
@@ -38,6 +38,9 @@ PARTNER_BADGES = {
 SOURCE_REQUIRED = [
     "index.html", "404.html", "robots.txt", "sitemap.xml",
     "assets/site.css", "assets/site.js",
+    "assets/fonts/manrope-latin-wght.woff2", "assets/fonts/source-sans-3-latin-wght.woff2",
+    "assets/fonts/Manrope-OFL.txt", "assets/fonts/SourceSans3-OFL.txt",
+    "assets/fonts/manrope-FONTLOG.txt",
     "book/index.html", "privacy/index.html", "terms/index.html", "accessibility/index.html",
     "nexgenbinary-logo.png", "social-preview.png",
     "favicon.ico", "favicon.svg", "favicon-16x16.png",
